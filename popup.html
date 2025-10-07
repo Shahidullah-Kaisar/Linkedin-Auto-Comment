@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>LinkedIn Auto Commenter</title>
+  <link rel="stylesheet" href="popup.css"/>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h3>LinkedIn Auto Commenter</h3>
+      <div class="subtitle">AI-powered comment suggestions</div>
+    </div>
+
+    <!-- Status -->
+    <div class="status scanning" id="status">
+      <span id="statusText">Scanning LinkedIn feed</span>
+      <div class="loading-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Posts List -->
+    <div class="posts-container" id="postsContainer">
+      <div id="posts"></div>
+    </div>
+
+    <!-- Suggestions Panel -->
+    <div class="suggestions-panel" id="suggestionsPanel">
+      <div class="suggestion-header">
+        <h4>AI Suggestion</h4>
+        <span class="post-badge" id="postBadge">Post #1</span>
+      </div>
+      <pre class="suggestion-text" id="suggestionText">Click on a post to generate suggestion...</pre>
+      <div class="buttons-row">
+        <button class="btn btn-primary" id="approveBtn" disabled>
+          <span>✓</span>
+          Approve & Post
+        </button>
+        <button class="btn btn-secondary" id="rejectBtn" disabled>
+          <span>↻</span>
+          Regenerate
+        </button>
+      </div>
+      <div class="buttons-row" style="margin-top: 8px;">
+        <button class="btn btn-outline" id="cancelBtn">
+          <span>×</span>
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <a href="options.html" target="_blank">
+        <span>⚙️</span>
+        Settings & API Key
+      </a>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

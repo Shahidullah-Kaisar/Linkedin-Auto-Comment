@@ -1,0 +1,44 @@
+.linkedin-ai-comment-btn {
+  position: fixed !important;
+  width: 42px !important;
+  height: 42px !important;
+  background: linear-gradient(135deg, #0077b5, #00a0dc) !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+  z-index: 10000 !important;
+  border: 3px solid white !important;
+  font-size: 16px !important;
+  color: white !important;
+  font-weight: bold !important;
+  transition: all 0.3s ease !important;
+  user-select: none !important;
+  pointer-events: auto !important;
+}
+
+.linkedin-ai-comment-btn:hover {
+  transform: scale(1.15) !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.4) !important;
+}
+
+.linkedin-ai-comment-btn.loading {
+  background: #ff9800 !important;
+  animation: pulse 1.2s infinite !important;
+}
+
+.linkedin-ai-comment-btn.success {
+  background: #4caf50 !important;
+}
+
+.linkedin-ai-comment-btn.error {
+  background: #f44336 !important;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
