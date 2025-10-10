@@ -2,42 +2,80 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "generateComment") {
     chrome.storage.sync.get("geminiApiKey", async ({ geminiApiKey }) => {
       if (!geminiApiKey) {
-        sendResponse({ error: "No Gemini API key set in options." });
+        sendResponse({ error: "Please set your Gemini API key in the extension settings." });
         return;
       }
 
       try {
         const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${geminiApiKey}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               contents: [{
                 parts: [{
-                  text: `Generate exactly ONE short, professional LinkedIn comment (max 100 characters) for this post. Only return the comment text, nothing else:\n\n${request.postText}`
+                  text: `Generate exactly ONE short, professional LinkedIn comment for this post. Requirements:
+- 1-2 short sentences maximum
+- Friendly, professional, and natural tone
+- Sound authentic and engaging, not robotic or repetitive
+- Be specific and relevant to the post content
+- Avoid generic phrases like "Great post" or "Thanks for sharing"
+- Maximum 280 characters
+- Return ONLY the comment text, no explanations or quotes
+
+Post content: "${request.postText.substring(0, 1500)}"
+
+Comment:`
                 }]
-              }]
+              }],
+              generationConfig: {
+                temperature: 0.8,
+                topK: 40,
+                topP: 0.95,
+                maxOutputTokens: 120,
+              }
             }),
           }
         );
 
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error?.message || `API error: ${response.status}`);
+        }
+
         const data = await response.json();
-        let suggestion = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Great post! Thanks for sharing.";
+        let suggestion = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || 
+                        "This is valuable insight - appreciate you sharing this perspective!";
         
-        // Clean the response - remove any quotes, extra spaces, or unwanted text
-        suggestion = suggestion.replace(/^["']|["']$/g, '').trim();
+        // Clean the response
+        suggestion = suggestion.replace(/^["'`]|["'`]$/g, '').trim();
         
-        // If response contains multiple lines, take only the first one
-        if (suggestion.includes('\n')) {
-          suggestion = suggestion.split('\n')[0].trim();
+        // Take only the first line if multiple lines
+        const firstLine = suggestion.split('\n')[0].trim();
+        suggestion = firstLine;
+        
+        // Validate length and quality
+        if (suggestion.length > 280) {
+          suggestion = suggestion.substring(0, 277) + '...';
+        }
+        
+        // Replace if too generic
+        const genericPatterns = /^(great post|thanks for sharing|nice post|awesome|interesting)$/i;
+        if (genericPatterns.test(suggestion.replace(/[^\w\s]/g, '').toLowerCase()) || suggestion.length < 15) {
+          suggestion = "This perspective really resonates with current industry trends. Appreciate you sharing!";
         }
         
         sendResponse({ suggestion });
       } catch (err) {
-        sendResponse({ error: err.message });
+        console.error("Gemini API error:", err);
+        sendResponse({ 
+          error: err.message.includes('API key') 
+            ? "Invalid API key. Please check your Gemini API key in settings."
+            : "Failed to generate comment. Please try again." 
+        });
       }
     });
-    return true; // Keep the message channel open for async response
+    return true;
   }
 });
